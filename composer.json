@@ -21,7 +21,7 @@
       ],
       [
         "nginx/conf.d/frontend.conf",
-        "nginx-frontend.conf"
+        "nginx-frontend.example.conf"
       ],
       [
         ".gitignore",
