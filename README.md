@@ -132,6 +132,12 @@ already has docker-devbox support added, please refer to the projects' own READM
   `rm -rf pub/static/*/*`.
 - Copy the provided `docker-compose.example.yml` file to `docker-compose.yml`
   - When updating the docker-devbox package in the future, you may want to check changes in the example file to include in your project's copy.
+- Copy `nginx-frontend.example.conf` to `nginx-frontend.conf` before starting Docker,
+  unless your project already has an active `nginx-frontend.conf`. Customize and commit
+  the active file as part of your project; the nginx service mounts it even when
+  you do not use a separate frontend application.
+  - Package updates refresh the example file. Review its changes and merge any
+    relevant updates into your project's active file manually.
 - Change `docker-composer.yml` as required for your project and commit this file as part of your project:
   - Change the `FPM_PORT` and `FPM_XDEBUG` variables for the `nginx` service for the correct PHP version
   - You should match the MySQL docker image version to that of your production environment
@@ -139,6 +145,25 @@ already has docker-devbox support added, please refer to the projects' own READM
   services:
   - Change the `crypt.key` value (take this from an existing production environment, or from the initially generated `env.php` if this is an entirely new project)
   - Change the base URLs (`system.default.web.*.base_url`) as desired
+
+### Upgrading from a version that installs nginx-frontend.conf
+
+Before the first Composer update to a version that provides
+`nginx-frontend.example.conf`, back up your active configuration. The old package
+mapping still targets `nginx-frontend.conf` during the upgrade, so do not rely on
+the new mapping alone to protect existing customizations.
+
+1. Copy `nginx-frontend.conf` to a safe location outside the project before running
+   Composer, and verify that the backup contains your customizations.
+2. Update the package with `composer update reach-digital/docker-devbox` (using a
+   version constraint that permits the new release).
+3. Restore the backup to `nginx-frontend.conf`, even if Composer left a file at
+   that path, and verify your customizations before starting Docker.
+4. Commit the restored active configuration and review
+   `nginx-frontend.example.conf` for changes to merge manually.
+
+If your project has no active configuration to preserve, copy
+`nginx-frontend.example.conf` to `nginx-frontend.conf` after updating.
 
 ## Usage
 
